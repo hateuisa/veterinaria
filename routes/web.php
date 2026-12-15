@@ -36,6 +36,44 @@ Route::get('/nivel1/mascotas/stats', function () {
     return response()->json($stats[0]);
 });
 
+// ==== Ej 4 · Nivel 1: inserción, actualización y borrado ====
+
+Route::get('/nivel1/mascotas/insertar', function () {
+    $ahora = now();
+    DB::insert(
+        'INSERT INTO mascotas (nombre, especie, raza, edad, peso_kg, dueno_id, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        ['Brisa', 'Perro', 'Mestizo', 3, '9.40', 1, $ahora, $ahora]
+    );
+    $id = DB::select('SELECT LAST_INSERT_ID() AS id')[0]->id;
+
+    return response()->json(['id' => $id, 'mensaje' => 'Mascota creada'], 201);
+});
+
+Route::get('/nivel1/mascotas/actualizar/{id}/{valor}', function ($id, $valor) {
+    if (!DB::select('SELECT id FROM mascotas WHERE id = ?', [$id])) {
+        return response()->json(['mensaje' => 'Mascota no encontrada'], 404);
+    }
+
+    if ($valor > 999.99 || !preg_match('/^[0-9]+(?:\.[0-9]{1,2})?$/', $valor)) {
+        return response()->json(['mensaje' => 'Peso máximo de 999.99 kg y dos decimales'], 422);
+    }
+
+    DB::update('UPDATE mascotas SET peso_kg = ?, updated_at = ? WHERE id = ?', [$valor, now(), $id]);
+
+    return response()->json(['mensaje' => 'Peso actualizado']);
+})->whereNumber('id')->where('valor', '[0-9]+(?:\.[0-9]+)?');
+
+Route::get('/nivel1/mascotas/eliminar/{id}', function ($id) {
+    $eliminadas = DB::delete('DELETE FROM mascotas WHERE id = ?', [$id]);
+
+    if (!$eliminadas) {
+        return response()->json(['mensaje' => 'Mascota no encontrada'], 404);
+    }
+
+    return response()->json(['mensaje' => 'Mascota eliminada']);
+})->whereNumber('id');
+
 Route::get('/nivel1/mascotas/{id}', function ($id) {
     $mascota = DB::select('SELECT * FROM mascotas WHERE id = ?', [$id])[0] ?? null;
 
