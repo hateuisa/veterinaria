@@ -87,3 +87,29 @@ Route::get('/nivel1/mascotas/{id}', function ($id) {
 Route::get('/nivel1/{ruta}', function () {
     return response()->json(['mensaje' => 'Ruta no encontrada'], 404);
 })->where('ruta', '.*');
+
+// ==== Ej 5 · Nivel 2: consultas básicas ====
+
+Route::get('/nivel2/mascotas', function () {
+    return response()->json(DB::table('mascotas')->orderBy('id')->get());
+});
+
+Route::get('/nivel2/mascotas/filtro/{valor}', function ($valor) {
+    $mascotas = DB::table('mascotas')->where('especie', $valor)->orderBy('id')->get();
+
+    return response()->json($mascotas);
+});
+
+Route::get('/nivel2/mascotas/{id}', function ($id) {
+    $mascota = DB::table('mascotas')->where('id', $id)->first();
+
+    if (!$mascota) {
+        return response()->json(['mensaje' => 'Mascota no encontrada'], 404);
+    }
+
+    return response()->json($mascota);
+})->whereNumber('id');
+
+Route::get('/nivel2/{ruta}', function () {
+    return response()->json(['mensaje' => 'Ruta no encontrada'], 404);
+})->where('ruta', '.*');
