@@ -22,4 +22,4 @@ Por ejemplo, los tres listados devuelven un array JSON, pero solo el de Eloquent
 
 ## Mi reflexión personal
 
-**Para completar por Harold.** ¿Qué método te resultó más fácil al filtrar por especie? ¿Cuál elegirías para una clínica real? Explica tu elección en dos o tres frases con un ejemplo de esta práctica.
+Me resultó más fácil el método de Eloquent porque es más ordenado. Para una clínica veterinaria real también elegiría Eloquent, ya que su organización facilita el manejo de los datos.
