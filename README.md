@@ -1,59 +1,76 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Veterinaria · Acceso a datos en Laravel 12
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Práctica individual de **Harold Hernández · 2.º DAW**. La aplicación permite consultar y modificar las fichas de seis mascotas y sus tres dueños. Las mismas operaciones se resuelven con SQL directo, Query Builder y Eloquent para comparar cómo cambia el código sobre los mismos datos.
 
-## About Laravel
+[Comparativa y reflexión personal](COMPARATIVA.md) · [Código de las rutas](routes/web.php) · [Modelo Mascota](app/Models/Mascota.php) · [Modelo Dueno](app/Models/Dueno.php)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Instalación local
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Necesitas Git, Composer, PHP con `pdo_mysql` y MySQL o MariaDB. Usa PHP 8.4.1 o superior compatible con [composer.lock](composer.lock). El entorno de desarrollo usa PHP 8.4.27 y MariaDB en XAMPP.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Con el servidor de base de datos arrancado, abre PowerShell y ejecuta estos pasos en una carpeta nueva.
 
-## Learning Laravel
+```powershell
+git clone https://github.com/hateuisa/veterinaria.git
+Set-Location veterinaria
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+En `.env`, sustituye la configuración de base de datos por estas líneas y ajusta las credenciales locales. Usa una base vacía para la práctica. Mantén `.env` fuera de Git.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=veterinaria
+DB_USERNAME=TU_USUARIO
+DB_PASSWORD="TU_CONTRASEÑA"
+```
 
-## Laravel Sponsors
+```powershell
+php artisan migrate
+php artisan serve --host=127.0.0.1 --port=8000
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Si Laravel pregunta si debe crear `veterinaria`, confirma con `yes`. Las [migraciones](database/migrations) cargan los datos iniciales. El [seeder](database/seeders/MascotasSeeder.php) es opcional y comprueba la combinación de nombre, especie y dueño antes de insertar.
 
-### Premium Partners
+## Primera consulta
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Abre [las mascotas de hasta 4 kg](http://127.0.0.1:8000/nivel1/mascotas/ligeros/4). Con los datos iniciales aparecen Coffe (0,50 kg) y Coco (4,00 kg), en ese orden. El límite incluye a Coco. La [misma consulta con Query Builder](http://127.0.0.1:8000/nivel2/mascotas/ligeros/4) devuelve ambas mascotas.
 
-## Contributing
+En [Eloquent con dueños](http://127.0.0.1:8000/nivel3/mascotas-con-dueno), cada mascota incluye su dueño y una ficha como «Coco (Gato) · 4.00 kg».
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Rutas de la práctica
 
-## Code of Conduct
+Todas usan GET y devuelven JSON. Añade el prefijo del nivel a cada ruta de la tabla. Por ejemplo, `/nivel2` y `/stats` forman [`/nivel2/stats`](http://127.0.0.1:8000/nivel2/stats).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Operación | SQL directo · `/nivel1` | Query Builder · `/nivel2` | Eloquent · `/nivel3` |
+|---|---|---|---|
+| Listar | `/mascotas` | `/mascotas` | `/mascotas` |
+| Consultar por ID | `/mascotas/{id}` | `/mascotas/{id}` | `/mascotas/{id}` |
+| Filtrar por especie exacta | `/mascotas/filtro/{valor}` | `/mascotas/filtro/{valor}` | `/mascotas/filtro/{valor}` |
+| Filtrar por peso máximo | `/mascotas/ligeros/{peso}` | `/mascotas/ligeros/{peso}` | — |
+| Estadísticas de peso | `/mascotas/stats` | `/stats` | — |
+| Buscar por nombre | — | `/mascotas/buscar/{texto}` | — |
+| Consultar con findOrFail | — | — | `/mascotas/{id}/seguro` |
+| Incluir al dueño | — | — | `/mascotas-con-dueno` |
+| Insertar | `/mascotas/insertar` | `/mascotas/insertar` | `/mascotas/insertar` |
+| Actualizar peso | `/mascotas/actualizar/{id}/{valor}` | `/mascotas/actualizar/{id}/{valor}` | `/mascotas/actualizar/{id}` |
+| Eliminar | `/mascotas/eliminar/{id}` | `/mascotas/eliminar/{id}` | `/mascotas/eliminar/{id}` |
 
-## Security Vulnerabilities
+## Probar cambios sin perder los datos iniciales
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+> **Solo para uso local.** Por el enunciado, las escrituras también usan GET. Cada recarga de una ruta de inserción añade otra fila.
 
-## License
+1. Abre una sola vez `/nivel3/mascotas/insertar` y anota el ID devuelto para Laki. Los niveles 1 y 2 insertan a Maki y Trevor, respectivamente.
+2. Sustituye `{id}` por ese ID en `/nivel3/mascotas/actualizar/{id}?peso=6.25`. Usa punto decimal. Si omites `?peso=6.25`, se guardan 7,50 kg.
+3. Comprueba el peso en `/nivel3/mascotas/{id}`. Elimina solo esa fila con `/nivel3/mascotas/eliminar/{id}`.
+4. Vuelve a consultar las estadísticas del nivel 2. Deben quedar 6 mascotas, con media de 6,416667 kg, mínimo de 0,50 kg y máximo de 10 kg.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Ayuda
+
+Un filtro sin coincidencias devuelve `[]` con HTTP 200. Un ID inexistente devuelve HTTP 404. Para comprobar las rutas disponibles ejecuta `php artisan route:list --path=nivel`. Si falla la conexión, comprueba que MySQL esté iniciado y que el puerto y las credenciales coincidan con `.env`.
+
+Para comunicar un problema, abre una [incidencia](https://github.com/hateuisa/veterinaria/issues) con la ruta y el resultado que has obtenido. Evita incluir contraseñas o el contenido de `.env`.
