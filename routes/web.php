@@ -46,7 +46,7 @@ Route::get('/nivel1/mascotas/insertar', function () {
     DB::insert(
         'INSERT INTO mascotas (nombre, especie, raza, edad, peso_kg, dueno_id, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        ['Brisa', 'Perro', 'Mestizo', 3, '9.40', 1, $ahora, $ahora]
+        ['Maki', 'Perro', 'Chihuahua', 1, '2.00', 1, $ahora, $ahora]
     );
     $id = DB::select('SELECT LAST_INSERT_ID() AS id')[0]->id;
 
@@ -137,11 +137,11 @@ Route::get('/nivel2/stats', function () {
 Route::get('/nivel2/mascotas/insertar', function () {
     $ahora = now();
     DB::table('mascotas')->insert([
-        'nombre' => 'Oliva',
+        'nombre' => 'Trevor',
         'especie' => 'Gato',
-        'raza' => 'Europeo común',
+        'raza' => 'Angola',
         'edad' => 2,
-        'peso_kg' => '4.20',
+        'peso_kg' => '3.00',
         'dueno_id' => 2,
         'created_at' => $ahora,
         'updated_at' => $ahora,
@@ -208,11 +208,11 @@ Route::get('/nivel3/mascotas/filtro/{valor}', function ($valor) {
 
 Route::get('/nivel3/mascotas/insertar', function () {
     $mascota = Mascota::create([
-        'nombre' => 'Canela',
+        'nombre' => 'Laki',
         'especie' => 'Perro',
-        'raza' => 'Teckel',
+        'raza' => 'Común',
         'edad' => 3,
-        'peso_kg' => '7.20',
+        'peso_kg' => '6.00',
         'dueno_id' => 3,
     ]);
 
