@@ -18,7 +18,7 @@ En [routes/web.php](routes/web.php), cada listado ocupa tres líneas contando la
 
 Eloquent encaja en las fichas porque `Mascota::with('dueno')->get()` carga los dueños de forma anticipada y evita una consulta por cada mascota. El modelo también centraliza el formato del peso y la limpieza del nombre. Para las estadísticas de una clínica, Query Builder permite obtener los agregados sin convertir cada fila en un modelo.
 
-Por ejemplo, los tres listados devuelven un array JSON, pero solo el de Eloquent añade `ficha` con valores como «Milo (Gato) · 4.60 kg». La diferencia se aprecia aunque los tres listados ocupen las mismas líneas.
+Por ejemplo, los tres listados devuelven un array JSON, pero solo el de Eloquent añade `ficha` con valores como «Coco (Gato) · 4.00 kg». La diferencia se aprecia aunque los tres listados ocupen las mismas líneas.
 
 ## Mi reflexión personal
 
