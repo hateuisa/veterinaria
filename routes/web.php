@@ -100,6 +100,35 @@ Route::get('/nivel2/mascotas/filtro/{valor}', function ($valor) {
     return response()->json($mascotas);
 });
 
+// ==== Ej 6 · Nivel 2: filtros y estadísticas ====
+
+Route::get('/nivel2/mascotas/ligeros/{peso}', function ($peso) {
+    $mascotas = DB::table('mascotas')
+        ->where('peso_kg', '<=', $peso)
+        ->orderBy('peso_kg')
+        ->orderBy('id')
+        ->get();
+
+    return response()->json($mascotas);
+})->where('peso', '[0-9]+(?:\.[0-9]+)?');
+
+Route::get('/nivel2/mascotas/buscar/{texto}', function ($texto) {
+    $mascotas = DB::table('mascotas')->where('nombre', 'like', '%' . $texto . '%')->get();
+
+    return response()->json($mascotas);
+});
+
+Route::get('/nivel2/stats', function () {
+    $mascotas = DB::table('mascotas');
+
+    return response()->json([
+        'count' => $mascotas->count(),
+        'avg' => $mascotas->avg('peso_kg'),
+        'max' => $mascotas->max('peso_kg'),
+        'min' => $mascotas->min('peso_kg'),
+    ]);
+});
+
 Route::get('/nivel2/mascotas/{id}', function ($id) {
     $mascota = DB::table('mascotas')->where('id', $id)->first();
 
