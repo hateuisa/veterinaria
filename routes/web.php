@@ -129,6 +129,52 @@ Route::get('/nivel2/stats', function () {
     ]);
 });
 
+// ==== Ej 7 · Nivel 2: inserción, actualización y borrado ====
+
+Route::get('/nivel2/mascotas/insertar', function () {
+    $ahora = now();
+    DB::table('mascotas')->insert([
+        'nombre' => 'Oliva',
+        'especie' => 'Gato',
+        'raza' => 'Europeo común',
+        'edad' => 2,
+        'peso_kg' => '4.20',
+        'dueno_id' => 2,
+        'created_at' => $ahora,
+        'updated_at' => $ahora,
+    ]);
+    $id = (int) DB::connection()->getPdo()->lastInsertId();
+
+    return response()->json(['id' => $id, 'mensaje' => 'Mascota creada'], 201);
+});
+
+Route::get('/nivel2/mascotas/actualizar/{id}/{valor}', function ($id, $valor) {
+    if (!DB::table('mascotas')->where('id', $id)->exists()) {
+        return response()->json(['mensaje' => 'Mascota no encontrada'], 404);
+    }
+
+    if ($valor > 999.99 || !preg_match('/^[0-9]+(?:\.[0-9]{1,2})?$/', $valor)) {
+        return response()->json(['mensaje' => 'Peso máximo de 999.99 kg y dos decimales'], 422);
+    }
+
+    DB::table('mascotas')->where('id', $id)->update([
+        'peso_kg' => $valor,
+        'updated_at' => now(),
+    ]);
+
+    return response()->json(['mensaje' => 'Peso actualizado']);
+})->whereNumber('id')->where('valor', '[0-9]+(?:\.[0-9]+)?');
+
+Route::get('/nivel2/mascotas/eliminar/{id}', function ($id) {
+    $eliminadas = DB::table('mascotas')->where('id', $id)->delete();
+
+    if (!$eliminadas) {
+        return response()->json(['mensaje' => 'Mascota no encontrada'], 404);
+    }
+
+    return response()->json(['mensaje' => 'Mascota eliminada']);
+})->whereNumber('id');
+
 Route::get('/nivel2/mascotas/{id}', function ($id) {
     $mascota = DB::table('mascotas')->where('id', $id)->first();
 
