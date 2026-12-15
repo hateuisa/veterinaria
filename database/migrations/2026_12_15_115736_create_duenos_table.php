@@ -21,21 +21,21 @@ return new class extends Migration
         DB::table('duenos')->insert([
             [
                 'id' => 1,
-                'nombre' => 'Alba Ríos',
+                'nombre' => 'Sofia Carrillo',
                 'telefono' => '000000001',
                 'created_at' => $ahora,
                 'updated_at' => $ahora,
             ],
             [
                 'id' => 2,
-                'nombre' => 'Bruno Vega',
+                'nombre' => 'Barbara Sandoval',
                 'telefono' => '000000002',
                 'created_at' => $ahora,
                 'updated_at' => $ahora,
             ],
             [
                 'id' => 3,
-                'nombre' => 'Clara Sol',
+                'nombre' => 'Samuel Hernandez',
                 'telefono' => '000000003',
                 'created_at' => $ahora,
                 'updated_at' => $ahora,
