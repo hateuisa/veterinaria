@@ -19,6 +19,23 @@ Route::get('/nivel1/mascotas/filtro/{valor}', function ($valor) {
     return response()->json($mascotas);
 });
 
+// ==== Ej 3 · Nivel 1: filtros y estadísticas ====
+
+Route::get('/nivel1/mascotas/ligeros/{peso}', function ($peso) {
+    $mascotas = DB::select(
+        'SELECT * FROM mascotas WHERE peso_kg <= ? ORDER BY peso_kg, id',
+        [$peso]
+    );
+
+    return response()->json($mascotas);
+})->where('peso', '[0-9]+(?:\.[0-9]+)?');
+
+Route::get('/nivel1/mascotas/stats', function () {
+    $stats = DB::select('SELECT COUNT(*) AS total, AVG(peso_kg) AS media FROM mascotas');
+
+    return response()->json($stats[0]);
+});
+
 Route::get('/nivel1/mascotas/{id}', function ($id) {
     $mascota = DB::select('SELECT * FROM mascotas WHERE id = ?', [$id])[0] ?? null;
 
