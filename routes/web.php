@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Mascota;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -186,5 +189,85 @@ Route::get('/nivel2/mascotas/{id}', function ($id) {
 })->whereNumber('id');
 
 Route::get('/nivel2/{ruta}', function () {
+    return response()->json(['mensaje' => 'Ruta no encontrada'], 404);
+})->where('ruta', '.*');
+
+// ==== Ej 9 · Nivel 3: consultas y cambios con Eloquent ====
+
+Route::get('/nivel3/mascotas', function () {
+    return response()->json(Mascota::all());
+});
+
+Route::get('/nivel3/mascotas-con-dueno', function () {
+    return response()->json(Mascota::with('dueno')->get());
+});
+
+Route::get('/nivel3/mascotas/filtro/{valor}', function ($valor) {
+    return response()->json(Mascota::especie($valor)->get());
+});
+
+Route::get('/nivel3/mascotas/insertar', function () {
+    $mascota = Mascota::create([
+        'nombre' => 'Canela',
+        'especie' => 'Perro',
+        'raza' => 'Teckel',
+        'edad' => 3,
+        'peso_kg' => '7.20',
+        'dueno_id' => 3,
+    ]);
+
+    return response()->json(['id' => $mascota->id, 'mensaje' => 'Mascota creada'], 201);
+});
+
+Route::get('/nivel3/mascotas/actualizar/{id}', function (Request $request, $id) {
+    $mascota = Mascota::find($id);
+
+    if (!$mascota) {
+        return response()->json(['mensaje' => 'Mascota no encontrada'], 404);
+    }
+
+    $peso = $request->query('peso', '7.50');
+
+    if (!is_string($peso) || !preg_match('/^[0-9]{1,3}(?:\.[0-9]{1,2})?$/D', $peso)) {
+        return response()->json(['mensaje' => 'Peso máximo de 999.99 kg y dos decimales'], 422);
+    }
+
+    $mascota->peso_kg = $peso;
+    $mascota->save();
+
+    return response()->json(['mensaje' => 'Peso actualizado', 'mascota' => $mascota]);
+})->whereNumber('id');
+
+Route::get('/nivel3/mascotas/eliminar/{id}', function ($id) {
+    $mascota = Mascota::find($id);
+
+    if (!$mascota) {
+        return response()->json(['mensaje' => 'Mascota no encontrada'], 404);
+    }
+
+    $mascota->delete();
+
+    return response()->json(['mensaje' => 'Mascota eliminada']);
+})->whereNumber('id');
+
+Route::get('/nivel3/mascotas/{id}/seguro', function ($id) {
+    try {
+        return response()->json(Mascota::findOrFail($id));
+    } catch (ModelNotFoundException $e) {
+        return response()->json(['mensaje' => 'Mascota no encontrada'], 404);
+    }
+})->whereNumber('id');
+
+Route::get('/nivel3/mascotas/{id}', function ($id) {
+    $mascota = Mascota::find($id);
+
+    if (!$mascota) {
+        return response()->json(['mensaje' => 'Mascota no encontrada'], 404);
+    }
+
+    return response()->json($mascota);
+})->whereNumber('id');
+
+Route::get('/nivel3/{ruta}', function () {
     return response()->json(['mensaje' => 'Ruta no encontrada'], 404);
 })->where('ruta', '.*');
